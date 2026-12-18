@@ -1,6 +1,7 @@
 import {
   createDonationRequest,
   getPendingDonationRequests,
+  getMyDonationRequests,
 } from "./donation.service.js";
 
 const createDonation = async (req, res, next) => {
@@ -83,4 +84,18 @@ const getPendingDonations = async (req, res, next) => {
   }
 };
 
-export { createDonation, getPendingDonations };
+const getMyDonations = async (req, res, next) => {
+  try {
+    const result = await getMyDonationRequests(req.currentUser._id);
+
+    res.status(200).json({
+      success: true,
+      message: "Your donation requests fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { createDonation, getPendingDonations, getMyDonations };

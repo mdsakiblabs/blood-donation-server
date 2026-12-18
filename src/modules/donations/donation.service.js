@@ -23,4 +23,16 @@ const getPendingDonationRequests = async () => {
     .toArray();
 };
 
-export { createDonationRequest, getPendingDonationRequests };
+const getMyDonationRequests = async (userId) => {
+  return await getDB()
+    .collection("donations")
+    .find({ requesterId: userId })
+    .sort({ createdAt: -1 })
+    .toArray();
+};
+
+export {
+  createDonationRequest,
+  getPendingDonationRequests,
+  getMyDonationRequests,
+};

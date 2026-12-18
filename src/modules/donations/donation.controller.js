@@ -1,0 +1,69 @@
+import { createDonationRequest } from "./donation.service.js";
+
+const createDonation = async (req, res, next) => {
+  try {
+    const {
+      recipientName,
+      recipientDistrict,
+      recipientUpazila,
+      hospitalName,
+      fullAddress,
+      bloodGroup,
+      donationDate,
+      donationTime,
+      requestMessage,
+    } = req.body;
+
+    if (
+      !recipientName ||
+      !recipientDistrict ||
+      !recipientUpazila ||
+      !hospitalName ||
+      !fullAddress ||
+      !bloodGroup ||
+      !donationDate ||
+      !donationTime
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all required donation request fields",
+      });
+    }
+
+    const validBloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+    if (!validBloodGroups.includes(bloodGroup)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid blood group",
+      });
+    }
+
+    const requestData = {
+      requesterId: req.currentUser._id,
+      requesterName: req.currentUser.name,
+      requesterEmail: req.currentUser.email,
+      recipientName,
+      recipientDistrict,
+      recipientUpazila,
+      hospitalName,
+      fullAddress,
+      bloodGroup,
+      donationDate,
+      donationTime,
+      requestMessage: requestMessage || "",
+    };
+
+    const result = await createDonationRequest(requestData);
+
+    res.status(201).json({
+      success: true,
+      message: "Donation request created successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { createDonation };

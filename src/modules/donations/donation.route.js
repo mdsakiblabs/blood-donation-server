@@ -1,0 +1,17 @@
+import express from "express";
+import verifyJWT from "../../middleware/verifyJWT.js";
+import verifyActiveUser from "../../middleware/verifyActiveUser.js";
+import { createDonation } from "./donation.controller.js";
+import verifyRole from "../../middleware/verifyRole.js";
+
+const router = express.Router();
+
+router.post(
+  "/",
+  verifyJWT,
+  verifyActiveUser,
+  verifyRole("donor", "admin"),
+  createDonation,
+);
+
+export default router;

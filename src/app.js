@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
+import userRoutes from "./modules/users/user.route.js";
 
 const app = express();
 
@@ -11,6 +12,8 @@ const configureApp = (auth) => {
   app.all("/api/auth/*splat", toNodeHandler(auth));
 
   app.use(express.json());
+
+  app.use("/api/users", userRoutes);
 
   app.get("/", (req, res) => {
     res.status(200).json({

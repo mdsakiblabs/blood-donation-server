@@ -15,4 +15,12 @@ const createDonationRequest = async (requestData) => {
     .findOne({ _id: result.insertedId });
 };
 
-export { createDonationRequest };
+const getPendingDonationRequests = async () => {
+  return await getDB()
+    .collection("donations")
+    .find({ status: "pending" })
+    .sort({ createdAt: -1 })
+    .toArray();
+};
+
+export { createDonationRequest, getPendingDonationRequests };

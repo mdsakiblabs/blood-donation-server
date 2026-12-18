@@ -31,4 +31,12 @@ const getDB = () => {
   return database;
 };
 
-export { connectDB, getDB };
+const getMongoClient = () => {
+  if (!client) {
+    throw new Error("MongoDB client is not connected");
+  }
+
+  return client;
+};
+
+export { connectDB, getDB, getMongoClient };

@@ -5,12 +5,15 @@ import {
   createDonation,
   getPendingDonations,
   getMyDonations,
+  getDonationDetails,
 } from "./donation.controller.js";
 import verifyRole from "../../middleware/verifyRole.js";
 
 const router = express.Router();
 
 router.get("/my", verifyJWT, verifyActiveUser, getMyDonations);
+
+router.get("/:id", verifyJWT, verifyActiveUser, getDonationDetails);
 
 router.get("/", getPendingDonations);
 

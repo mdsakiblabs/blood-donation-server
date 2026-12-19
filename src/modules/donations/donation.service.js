@@ -1,5 +1,5 @@
 import { getDB } from "../../config/db.js";
-
+import { ObjectId } from "mongodb";
 const createDonationRequest = async (requestData) => {
   const result = await getDB()
     .collection("donations")
@@ -31,8 +31,15 @@ const getMyDonationRequests = async (userId) => {
     .toArray();
 };
 
+const getDonationRequestById = async (id) => {
+  return await getDB()
+    .collection("donations")
+    .findOne({ _id: new ObjectId(id) });
+};
+
 export {
   createDonationRequest,
   getPendingDonationRequests,
   getMyDonationRequests,
+  getDonationRequestById,
 };

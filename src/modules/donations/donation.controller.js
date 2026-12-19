@@ -2,7 +2,9 @@ import {
   createDonationRequest,
   getPendingDonationRequests,
   getMyDonationRequests,
+  getDonationRequestById,
 } from "./donation.service.js";
+import { ObjectId } from "mongodb";
 
 const createDonation = async (req, res, next) => {
   try {
@@ -98,4 +100,39 @@ const getMyDonations = async (req, res, next) => {
   }
 };
 
-export { createDonation, getPendingDonations, getMyDonations };
+const getDonationDetails = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID",
+      });
+    }
+
+    const result = await getDonationRequestById(id);
+
+    if (!result) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Donation request details fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export {
+  createDonation,
+  getPendingDonations,
+  getMyDonations,
+  getDonationDetails,
+};

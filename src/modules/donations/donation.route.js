@@ -6,12 +6,21 @@ import {
   getPendingDonations,
   getMyDonations,
   getDonationDetails,
+  getAllDonations,
 } from "./donation.controller.js";
 import verifyRole from "../../middleware/verifyRole.js";
 
 const router = express.Router();
 
 router.get("/my", verifyJWT, verifyActiveUser, getMyDonations);
+
+router.get(
+  "/all",
+  verifyJWT,
+  verifyActiveUser,
+  verifyRole("admin", "volunteer"),
+  getAllDonations,
+);
 
 router.get("/:id", verifyJWT, verifyActiveUser, getDonationDetails);
 

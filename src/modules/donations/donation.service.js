@@ -37,9 +37,18 @@ const getDonationRequestById = async (id) => {
     .findOne({ _id: new ObjectId(id) });
 };
 
+const getAllDonationRequests = async () => {
+  return await getDB()
+    .collection("donations")
+    .find({})
+    .sort({ createdAt: -1 })
+    .toArray();
+};
+
 export {
   createDonationRequest,
   getPendingDonationRequests,
   getMyDonationRequests,
   getDonationRequestById,
+  getAllDonationRequests,
 };

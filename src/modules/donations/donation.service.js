@@ -67,6 +67,12 @@ const updateDonationRequest = async (id, updateData) => {
     .findOne({ _id: new ObjectId(id) });
 };
 
+const deleteDonationRequest = async (id) => {
+  return await getDB()
+    .collection("donations")
+    .deleteOne({ _id: new ObjectId(id) });
+};
+
 export {
   createDonationRequest,
   getPendingDonationRequests,
@@ -74,4 +80,5 @@ export {
   getDonationRequestById,
   getAllDonationRequests,
   updateDonationRequest,
+  deleteDonationRequest,
 };

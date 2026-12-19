@@ -5,6 +5,7 @@ import {
   getDonationRequestById,
   getAllDonationRequests,
   updateDonationRequest,
+  deleteDonationRequest,
 } from "./donation.service.js";
 import { ObjectId } from "mongodb";
 
@@ -272,6 +273,49 @@ const updateDonation = async (req, res, next) => {
   }
 };
 
+const deleteDonation = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID",
+      });
+    }
+
+    const existingRequest = await getDonationRequestById(id);
+
+    if (!existingRequest) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found",
+      });
+    }
+
+    const currentUser = req.currentUser;
+
+    if (
+      currentUser.role !== "admin" &&
+      String(existingRequest.requesterId) !== String(currentUser._id)
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only delete your own donation requests",
+      });
+    }
+
+    await deleteDonationRequest(id);
+
+    res.status(200).json({
+      success: true,
+      message: "Donation request deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createDonation,
   getPendingDonations,
@@ -279,4 +323,5 @@ export {
   getDonationDetails,
   getAllDonations,
   updateDonation,
+  deleteDonation,
 };

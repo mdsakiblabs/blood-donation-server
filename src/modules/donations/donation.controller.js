@@ -4,6 +4,7 @@ import {
   getMyDonationRequests,
   getDonationRequestById,
   getAllDonationRequests,
+  updateDonationRequest,
 } from "./donation.service.js";
 import { ObjectId } from "mongodb";
 
@@ -145,10 +146,137 @@ const getAllDonations = async (req, res, next) => {
   }
 };
 
+const updateDonation = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID",
+      });
+    }
+
+    const existingRequest = await getDonationRequestById(id);
+
+    if (!existingRequest) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found",
+      });
+    }
+
+    const currentUser = req.currentUser;
+    const { role } = currentUser;
+
+    const allowedStatuses = ["pending", "inprogress", "done", "canceled"];
+
+    const allowedFields = [
+      "recipientName",
+      "recipientDistrict",
+      "recipientUpazila",
+      "hospitalName",
+      "fullAddress",
+      "bloodGroup",
+      "donationDate",
+      "donationTime",
+      "requestMessage",
+    ];
+
+    const updateData = {};
+
+    if (role === "volunteer") {
+      if (!req.body.status || !allowedStatuses.includes(req.body.status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide a valid donation status",
+        });
+      }
+
+      updateData.status = req.body.status;
+    } else if (role === "donor") {
+      if (String(existingRequest.requesterId) !== String(currentUser._id)) {
+        return res.status(403).json({
+          success: false,
+          message: "You can only update your own donation requests",
+        });
+      }
+
+      for (const field of allowedFields) {
+        if (req.body[field] !== undefined) {
+          updateData[field] = req.body[field];
+        }
+      }
+
+      if (req.body.status !== undefined) {
+        if (
+          existingRequest.status !== "inprogress" ||
+          !["done", "canceled"].includes(req.body.status)
+        ) {
+          return res.status(400).json({
+            success: false,
+            message:
+              "You can only mark an in-progress donation as done or canceled",
+          });
+        }
+
+        updateData.status = req.body.status;
+      }
+    } else if (role === "admin") {
+      for (const field of allowedFields) {
+        if (req.body[field] !== undefined) {
+          updateData[field] = req.body[field];
+        }
+      }
+
+      if (req.body.status !== undefined) {
+        if (!allowedStatuses.includes(req.body.status)) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid donation status",
+          });
+        }
+
+        updateData.status = req.body.status;
+      }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No valid fields provided for update",
+      });
+    }
+
+    if (
+      updateData.bloodGroup &&
+      !["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].includes(
+        updateData.bloodGroup,
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid blood group",
+      });
+    }
+
+    const result = await updateDonationRequest(id, updateData);
+
+    res.status(200).json({
+      success: true,
+      message: "Donation request updated successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createDonation,
   getPendingDonations,
   getMyDonations,
   getDonationDetails,
   getAllDonations,
+  updateDonation,
 };

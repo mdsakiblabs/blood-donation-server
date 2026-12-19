@@ -45,10 +45,33 @@ const getAllDonationRequests = async () => {
     .toArray();
 };
 
+const updateDonationRequest = async (id, updateData) => {
+  const result = await getDB()
+    .collection("donations")
+    .updateOne(
+      { _id: new ObjectId(id) },
+      {
+        $set: {
+          ...updateData,
+          updatedAt: new Date(),
+        },
+      },
+    );
+
+  if (result.matchedCount === 0) {
+    return null;
+  }
+
+  return await getDB()
+    .collection("donations")
+    .findOne({ _id: new ObjectId(id) });
+};
+
 export {
   createDonationRequest,
   getPendingDonationRequests,
   getMyDonationRequests,
   getDonationRequestById,
   getAllDonationRequests,
+  updateDonationRequest,
 };

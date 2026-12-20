@@ -3,6 +3,7 @@ import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import userRoutes from "./modules/users/user.route.js";
 import donationRoutes from "./modules/donations/donation.route.js";
+import dashboardRoutes from "./modules/dashboard/dashboard.route.js";
 
 const app = express();
 
@@ -17,6 +18,8 @@ const configureApp = (auth) => {
   app.use("/api/users", userRoutes);
 
   app.use("/api/donations", donationRoutes);
+
+  app.use("/api/dashboard", dashboardRoutes);
 
   app.get("/", (req, res) => {
     res.status(200).json({

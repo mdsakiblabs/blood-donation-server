@@ -8,9 +8,12 @@ import {
   getAllUsers,
   updateUserStatusByAdmin,
   updateUserRoleByAdmin,
+  searchDonorsController,
 } from "./user.controller.js";
 
 const router = express.Router();
+
+router.get("/search", searchDonorsController);
 
 router.get("/me", verifyJWT, verifyActiveUser, getMyProfile);
 

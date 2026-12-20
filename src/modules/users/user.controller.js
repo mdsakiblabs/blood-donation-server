@@ -4,6 +4,7 @@ import {
   updateUserStatus,
   updateUserRole,
   getUserById,
+  searchDonors,
 } from "./user.service.js";
 import { ObjectId } from "mongodb";
 
@@ -255,10 +256,50 @@ const updateUserRoleByAdmin = async (req, res, next) => {
   }
 };
 
+const searchDonorsController = async (req, res, next) => {
+  try {
+    const { bloodGroup, district, upazila } = req.query;
+
+    const validBloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+    if (bloodGroup && !validBloodGroups.includes(bloodGroup)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid blood group",
+      });
+    }
+
+    if (
+      (district && typeof district !== "string") ||
+      (upazila && typeof upazila !== "string")
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid location filter",
+      });
+    }
+
+    const donors = await searchDonors({
+      bloodGroup,
+      district,
+      upazila,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Donors retrieved successfully",
+      data: donors,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   getMyProfile,
   updateMyProfile,
   getAllUsers,
   updateUserStatusByAdmin,
   updateUserRoleByAdmin,
+  searchDonorsController,
 };

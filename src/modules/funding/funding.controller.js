@@ -1,6 +1,7 @@
 import {
   createCheckoutSession as createCheckoutSessionService,
   getMyFunding as getMyFundingService,
+  getAllFunding as getAllFundingService,
 } from "./funding.service.js";
 
 const createCheckoutSession = async (req, res, next) => {
@@ -60,4 +61,18 @@ const getMyFunding = async (req, res, next) => {
   }
 };
 
-export { createCheckoutSession, getMyFunding };
+const getAllFunding = async (req, res, next) => {
+  try {
+    const fundings = await getAllFundingService();
+
+    res.status(200).json({
+      success: true,
+      message: "All funding records retrieved successfully",
+      data: fundings,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { createCheckoutSession, getMyFunding, getAllFunding };

@@ -53,6 +53,14 @@ const getMyFunding = async (donorId) => {
     .toArray();
 };
 
+const getAllFunding = async () => {
+  return await getDB()
+    .collection("fundings")
+    .find({ status: "paid" })
+    .sort({ createdAt: -1 })
+    .toArray();
+};
+
 const saveSuccessfulFunding = async (session) => {
   if (
     session.metadata?.project !== "blood-donation" ||
@@ -83,4 +91,9 @@ const saveSuccessfulFunding = async (session) => {
     );
 };
 
-export { createCheckoutSession, getMyFunding, saveSuccessfulFunding };
+export {
+  createCheckoutSession,
+  getMyFunding,
+  saveSuccessfulFunding,
+  getAllFunding,
+};

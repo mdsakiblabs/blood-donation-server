@@ -234,11 +234,29 @@ const updateDonation = async (req, res, next) => {
 
     const updateData = {};
 
+    const submittedFields = Object.keys(req.body);
+
+    if (submittedFields.length !== 1 || submittedFields[0] !== "status") {
+      return res.status(403).json({
+        success: false,
+        message: "Volunteers can only update donation status",
+      });
+    }
+
     if (role === "volunteer") {
-      if (!req.body.status || !allowedStatuses.includes(req.body.status)) {
+      const allowedTransitions = {
+        pending: ["inprogress"],
+        inprogress: ["done", "canceled"],
+        done: [],
+        canceled: [],
+      };
+
+      const nextStatuses = allowedTransitions[existingRequest.status] || [];
+
+      if (!nextStatuses.includes(req.body.status)) {
         return res.status(400).json({
           success: false,
-          message: "Please provide a valid donation status",
+          message: "Invalid donation status transition",
         });
       }
 

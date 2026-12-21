@@ -73,6 +73,34 @@ const deleteDonationRequest = async (id) => {
     .deleteOne({ _id: new ObjectId(id) });
 };
 
+const acceptDonationRequest = async (id, donorData) => {
+  const result = await getDB()
+    .collection("donations")
+    .updateOne(
+      {
+        _id: new ObjectId(id),
+        status: "pending",
+      },
+      {
+        $set: {
+          donorId: donorData._id,
+          donorName: donorData.name,
+          donorEmail: donorData.email,
+          status: "inprogress",
+          updatedAt: new Date(),
+        },
+      },
+    );
+
+  if (result.matchedCount === 0) {
+    return null;
+  }
+
+  return await getDB()
+    .collection("donations")
+    .findOne({ _id: new ObjectId(id) });
+};
+
 export {
   createDonationRequest,
   getPendingDonationRequests,
@@ -81,4 +109,5 @@ export {
   getAllDonationRequests,
   updateDonationRequest,
   deleteDonationRequest,
+  acceptDonationRequest,
 };

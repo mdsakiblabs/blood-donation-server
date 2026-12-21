@@ -9,6 +9,7 @@ import {
   getAllDonations,
   updateDonation,
   deleteDonation,
+  acceptDonation,
 } from "./donation.controller.js";
 import verifyRole from "../../middleware/verifyRole.js";
 
@@ -22,6 +23,14 @@ router.get(
   verifyActiveUser,
   verifyRole("admin", "volunteer"),
   getAllDonations,
+);
+
+router.patch(
+  "/:id/accept",
+  verifyJWT,
+  verifyActiveUser,
+  verifyRole("donor"),
+  acceptDonation,
 );
 
 router.patch(

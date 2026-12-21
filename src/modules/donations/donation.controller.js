@@ -6,6 +6,7 @@ import {
   getAllDonationRequests,
   updateDonationRequest,
   deleteDonationRequest,
+  acceptDonationRequest,
 } from "./donation.service.js";
 import { ObjectId } from "mongodb";
 
@@ -140,6 +141,53 @@ const getAllDonations = async (req, res, next) => {
     res.status(200).json({
       success: true,
       message: "All donation requests fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const acceptDonation = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid donation request ID",
+      });
+    }
+
+    const currentUser = req.currentUser;
+    const existingRequest = await getDonationRequestById(id);
+
+    if (!existingRequest) {
+      return res.status(404).json({
+        success: false,
+        message: "Donation request not found",
+      });
+    }
+
+    if (String(existingRequest.requesterId) === String(currentUser._id)) {
+      return res.status(400).json({
+        success: false,
+        message: "You cannot accept your own donation request",
+      });
+    }
+
+    const result = await acceptDonationRequest(id, currentUser);
+
+    if (!result) {
+      return res.status(409).json({
+        success: false,
+        message: "This donation request is no longer available",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "You have successfully accepted this donation request",
       data: result,
     });
   } catch (error) {
@@ -324,4 +372,5 @@ export {
   getAllDonations,
   updateDonation,
   deleteDonation,
+  acceptDonation,
 };

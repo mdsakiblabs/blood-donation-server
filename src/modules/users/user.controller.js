@@ -333,6 +333,17 @@ const updateUserRoleByAdmin = async (req, res, next) => {
 
 const searchDonorsController = async (req, res, next) => {
   try {
+    const allowedFilters = ["bloodGroup", "district", "upazila"];
+
+    for (const field of Object.keys(req.query)) {
+      if (!allowedFilters.includes(field)) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid search filter: ${field}`,
+        });
+      }
+    }
+
     const { bloodGroup, district, upazila } = req.query;
 
     const validBloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
@@ -344,20 +355,25 @@ const searchDonorsController = async (req, res, next) => {
       });
     }
 
-    if (
-      (district && typeof district !== "string") ||
-      (upazila && typeof upazila !== "string")
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid location filter",
-      });
+    for (const [field, value] of Object.entries({ district, upazila })) {
+      if (value !== undefined) {
+        if (
+          typeof value !== "string" ||
+          !value.trim() ||
+          value.trim().length > 100
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: `Invalid ${field} filter`,
+          });
+        }
+      }
     }
 
     const donors = await searchDonors({
       bloodGroup,
-      district,
-      upazila,
+      district: district?.trim(),
+      upazila: upazila?.trim(),
     });
 
     res.status(200).json({

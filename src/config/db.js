@@ -1,4 +1,3 @@
-
 import { MongoClient } from "mongodb";
 
 let client;
@@ -13,6 +12,16 @@ const connectDB = async () => {
     await client.connect();
 
     database = client.db(process.env.DB_NAME);
+
+    await database.collection("fundings").createIndex(
+      { stripeSessionId: 1 },
+      {
+        unique: true,
+        partialFilterExpression: {
+          stripeSessionId: { $type: "string" },
+        },
+      },
+    );
 
     console.log("MongoDB connected successfully");
 

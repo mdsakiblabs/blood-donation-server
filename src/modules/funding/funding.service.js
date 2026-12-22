@@ -62,20 +62,34 @@ const getAllFunding = async () => {
 };
 
 const saveSuccessfulFunding = async (session) => {
+  const donorId = session.metadata?.donorId;
+  const currency = session.currency?.toUpperCase();
+
   if (
     session.metadata?.project !== "blood-donation" ||
+    session.mode !== "payment" ||
     session.payment_status !== "paid" ||
-    !ObjectId.isValid(session.metadata?.donorId)
+    typeof session.id !== "string" ||
+    !/^[a-f\d]{24}$/i.test(donorId || "") ||
+    session.client_reference_id !== donorId ||
+    !["BDT", "USD"].includes(currency) ||
+    !Number.isSafeInteger(session.amount_total) ||
+    session.amount_total <= 0 ||
+    !Number.isFinite(session.created) ||
+    typeof session.metadata?.donorName !== "string" ||
+    !session.metadata.donorName.trim() ||
+    typeof session.metadata?.donorEmail !== "string" ||
+    !session.metadata.donorEmail.trim()
   ) {
     return;
   }
 
   const fundingData = {
-    donorId: new ObjectId(session.metadata.donorId),
+    donorId: new ObjectId(donorId),
     donorName: session.metadata.donorName,
     donorEmail: session.metadata.donorEmail,
     amount: session.amount_total / 100,
-    currency: session.currency.toUpperCase(),
+    currency,
     stripeSessionId: session.id,
     paymentIntentId: session.payment_intent,
     status: "paid",

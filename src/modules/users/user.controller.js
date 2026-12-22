@@ -54,12 +54,79 @@ const updateMyProfile = async (req, res, next) => {
       "upazila",
     ];
 
+    if (
+      typeof req.body !== "object" ||
+      req.body === null ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid request body",
+      });
+    }
+
     const updateData = {};
 
-    for (const field of allowedFields) {
-      if (req.body[field] !== undefined) {
-        updateData[field] = req.body[field];
+    const validBloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+    for (const [field, value] of Object.entries(req.body)) {
+      if (!allowedFields.includes(field)) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid profile field: ${field}`,
+        });
       }
+
+      if (typeof value !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: `${field} must be a string`,
+        });
+      }
+
+      if (!value.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: `${field} cannot be empty`,
+        });
+      }
+
+      const maxLengths = {
+        name: 100,
+        district: 100,
+        upazila: 100,
+      };
+
+      if (maxLengths[field] && value.trim().length > maxLengths[field]) {
+        return res.status(400).json({
+          success: false,
+          message: `${field} cannot exceed ${maxLengths[field]} characters`,
+        });
+      }
+
+      if (field === "image") {
+        try {
+          const imageUrl = new URL(value.trim());
+
+          if (imageUrl.protocol !== "https:" || !imageUrl.hostname) {
+            throw new Error("Invalid image URL");
+          }
+        } catch {
+          return res.status(400).json({
+            success: false,
+            message: "Image must be a valid HTTPS URL",
+          });
+        }
+      }
+
+      if (field === "bloodGroup" && !validBloodGroups.includes(value.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid blood group",
+        });
+      }
+
+      updateData[field] = value.trim();
     }
 
     if (Object.keys(updateData).length === 0) {
@@ -239,6 +306,14 @@ const updateUserRoleByAdmin = async (req, res, next) => {
     }
 
     const updatedUser = await updateUserRole(new ObjectId(id), role);
+
+    if (!updatedUser) {
+      return res.status(409).json({
+        success: false,
+        message:
+          "User role or status was modified by another request. Please try again.",
+      });
+    }
 
     res.status(200).json({
       success: true,

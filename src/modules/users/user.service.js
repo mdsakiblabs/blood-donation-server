@@ -68,7 +68,11 @@ const updateUserRole = async (userId, role) => {
   return await getDB()
     .collection("user")
     .findOneAndUpdate(
-      { _id: userId },
+      {
+        _id: userId,
+        role: "donor",
+        status: "active",
+      },
       {
         $set: {
           role,

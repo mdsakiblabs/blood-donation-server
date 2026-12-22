@@ -26,7 +26,7 @@ const getPendingDonationRequests = async () => {
 const getMyDonationRequests = async (userId) => {
   return await getDB()
     .collection("donations")
-    .find({ requesterId: userId })
+    .find({ requesterId: new ObjectId(userId) })
     .sort({ createdAt: -1 })
     .toArray();
 };

@@ -475,12 +475,16 @@ const updateDonation = async (req, res, next) => {
       });
     }
 
-    const result = await updateDonationRequest(id, updateData);
-
+    const result = await updateDonationRequest(
+      id,
+      updateData,
+      existingRequest.status,
+    );
     if (!result) {
-      return res.status(404).json({
+      return res.status(409).json({
         success: false,
-        message: "Donation request not found",
+        message:
+          "Donation request was modified by another request. Please try again.",
       });
     }
 

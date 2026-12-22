@@ -45,11 +45,14 @@ const getAllDonationRequests = async () => {
     .toArray();
 };
 
-const updateDonationRequest = async (id, updateData) => {
+const updateDonationRequest = async (id, updateData, expectedStatus) => {
   const result = await getDB()
     .collection("donations")
     .updateOne(
-      { _id: new ObjectId(id) },
+      {
+        _id: new ObjectId(id),
+        status: expectedStatus,
+      },
       {
         $set: {
           ...updateData,

@@ -64,13 +64,13 @@ const updateUserStatus = async (userId, status) => {
     );
 };
 
-const updateUserRole = async (userId, role) => {
+const updateUserRole = async (userId, role, expectedRole) => {
   return await getDB()
     .collection("user")
     .findOneAndUpdate(
       {
         _id: userId,
-        role: "donor",
+        role: expectedRole,
         status: "active",
       },
       {

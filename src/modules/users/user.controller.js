@@ -298,14 +298,25 @@ const updateUserRoleByAdmin = async (req, res, next) => {
       });
     }
 
-    if (existingUser.role !== "donor") {
+    const canPromote =
+      (role === "volunteer" && existingUser.role === "donor") ||
+      (role === "admin" && ["donor", "volunteer"].includes(existingUser.role));
+
+    if (!canPromote) {
       return res.status(400).json({
         success: false,
-        message: "Only donor accounts can be promoted",
+        message:
+          role === "volunteer"
+            ? "Only donor accounts can be promoted to volunteer"
+            : "Only donor or volunteer accounts can be promoted to admin",
       });
     }
 
-    const updatedUser = await updateUserRole(new ObjectId(id), role);
+    const updatedUser = await updateUserRole(
+      new ObjectId(id),
+      role,
+      existingUser.role,
+    );
 
     if (!updatedUser) {
       return res.status(409).json({

@@ -14,6 +14,13 @@ const createAuth = () => {
 
     trustedOrigins: [process.env.CLIENT_URL || "http://localhost:3000"],
 
+    advanced: {
+      defaultCookieAttributes: {
+        sameSite: "none",
+        secure: true,
+      },
+    },
+
     emailAndPassword: {
       enabled: true,
     },
